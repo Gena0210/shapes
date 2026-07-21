@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ESL Vocabulary Battle</title>
+<style>
+body {
+font-family: Arial, sans-serif;
+background: #f0f4ff;
+text-align: center;
+margin: 0;
+padding: 20px;
+}
+h1 { color: #2c3e50; }
+
+.scoreboard {
+display: flex;
+justify-content: center;
+gap: 40px;
+margin: 20px 0;
+font-size: 24px;
+font-weight: bold;
+}
+
+.team {
+padding: 15px 25px;
+border-radius: 12px;
+color: white;
+}
+
+.red { background: #e74c3c; }
+.blue { background: #3498db; }
+
+.timer {
+font-size: 48px;
+margin: 20px 0;
+color: #e67e22;
+}
+
+.question-box {
+background: white;
+border-radius: 16px;
+padding: 30px;
+max-width: 700px;
+margin: 0 auto 20px;
+box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+
+.question {
+font-size: 28px;
+margin-bottom: 20px;
+}
+
+button {
+padding: 12px 22px;
+margin: 10px;
+font-size: 18px;
+border: none;
+border-radius: 10px;
+cursor: pointer;
+}
+
+.correct { background: #2ecc71; color: white; }
+.wrong { background: #e74c3c; color: white; }
+.next { background: #8e44ad; color: white; }
+.start { background: #f39c12; color: white; }
+
+.active-team {
+font-size: 24px;
+margin: 10px 0;
+color: #2c3e50;
+}
+</style>
+</head>
+<body>
+<h1>🎮 ESL Vocabulary Battle</h1>
+
+<div class="scoreboard">
+<div class="team red">🔴 Red Team: <span id="redScore">0</span></div>
+<div class="team blue">🔵 Blue Team: <span id="blueScore">0</span></div>
+</div>
+
+<div class="active-team" id="activeTeam">Current Turn: 🔴 Red Team</div>
+
+<div class="timer" id="timer">30</div>
+
+<div class="question-box">
+<div class="question" id="question">Press Start to begin!</div>
+</div>
+
+<button class="start" onclick="startGame()">▶️ Start</button>
+<button class="correct" onclick="answer(true)">✅ Correct</button>
+<button class="wrong" onclick="answer(false)">❌ Wrong</button>
+<button class="next" onclick="nextQuestion()">➡️ Next Question</button>
+
+<script>
+const questions = [
+"Apple",
+"Teacher",
+"School",
+"Happy",
+"Run",
+"Beautiful",
+"Library",
+"Breakfast",
+"Mountain",
+"Computer"
+];
+
+let redScore = 0;
+let blueScore = 0;
+let currentTeam = "red";
+let timeLeft = 30;
+let timerInterval;
+
+function playBeep(freq, duration) {
+const ctx = new (window.AudioContext || window.webkitAudioContext)();
+const osc = ctx.createOscillator();
+const gain = ctx.createGain();
+
+osc.type = "sine";
+osc.frequency.value = freq;
+
+osc.connect(gain);
+gain.connect(ctx.destination);
+
+osc.start();
+gain.gain.setValueAtTime(0.1, ctx.currentTime);
+gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + duration / 1000);
+
+osc.stop(ctx.currentTime + duration / 1000);
+}
+
+function startTimer() {
+clearInterval(timerInterval);
+timeLeft = 30;
+document.getElementById("timer").textContent = timeLeft;
+
+timerInterval = setInterval(() => {
+timeLeft--;
+document.getElementById("timer").textContent = timeLeft;
+
+if (timeLeft <= 0) {
+clearInterval(timerInterval);
+playBeep(200, 600);
+alert("⏰ Time is up!");
+switchTeam();
+}
+}, 1000);
+}
+
+function startGame() {
+nextQuestion();
+startTimer();
+}
+
+function nextQuestion() {
+const random = questions[Math.floor(Math.random() * questions.length)];
+document.getElementById("question").textContent = random;
+startTimer();
+}
+
+function answer(correct) {
+clearInterval(timerInterval);
+
+if (correct) {
+playBeep(800, 200);
+
+if (currentTeam === "red") {
+redScore++;
+document.getElementById("redScore").textContent = redScore;
+} else {
+blueScore++;
+document.getElementById("blueScore").textContent = blueScore;
+}
+} else {
+playBeep(250, 400);
+}
+
+switchTeam();
+}
+
+function switchTeam() {
+currentTeam = currentTeam === "red" ? "blue" : "red";
+document.getElementById("activeTeam").textContent =
+"Current Turn: " + (currentTeam === "red" ? "🔴 Red Team" : "🔵 Blue Team");
+}
+</script>
+</body>
+</html>
+  
